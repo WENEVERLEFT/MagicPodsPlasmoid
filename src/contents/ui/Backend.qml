@@ -5,10 +5,12 @@ Item {
     id: backend
 
     property bool allowReconnect: true
-    property int maxAttempts: 3
+    property int maxAttempts: 5
     property int reconnectAttempts: 0
     property bool active: false
     property int socketState: WebSocket.Closing
+    property string backendVersion: ""
+    property int backendApi: -1
     width: 0
     height: 0
 
@@ -44,7 +46,7 @@ Item {
     }
 
     function getInfo() {
-        sendToSocket(JSON.stringify({ method: "GetDeckyInfo" }))
+        sendToSocket(JSON.stringify({ method: "GetActiveDeviceInfo" }))
     }
 
     function getDevices() {
@@ -53,6 +55,27 @@ Item {
 
     function getDefaultBluetoothAdapter() {
         sendToSocket(JSON.stringify({ method: "GetDefaultBluetoothAdapter" }))
+    }
+
+    function getSetting(containerName, settingName) {
+        sendToSocket(JSON.stringify({
+            method: "GetSetting",
+            arguments: {
+                container: containerName,
+                setting: settingName
+            }
+        }))
+    }
+
+    function setSetting(containerName, settingName, newValue) {
+        sendToSocket(JSON.stringify({
+            method: "SetSetting",
+            arguments: {
+                container: containerName,
+                setting: settingName,
+                value: newValue
+            }
+        }))
     }
 
     function connectDevice(address) {
@@ -102,21 +125,27 @@ Item {
     }
 
     function setLogLevel(value) {
-        sendToSocket(JSON.stringify({
-            method: "SetLogLevel",
-            arguments: { selected: value }
-        }))
+        setSetting("magicpods", "logLevel", value)
+    }
+
+    function requestGlobalSettings() {
+        getSetting("magicpods", "aap_mic_agc")
+        getSetting("magicpods", "aap_mic_a2dp_reset")
+        getSetting("magicpods", "aap_mic_keep_alive")
+        getSetting("magicpods", "logLevel")
     }
 
     WebSocket {
         id: socket
-        url: "ws://localhost:2020"
+        url: "ws://127.0.0.1:2020"
         active: backend.active
-        onStatusChanged: {
+        onStatusChanged: status => {
             backend.socketState = status
             if (status === WebSocket.Open) {
+                backend.reconnectAttempts = backend.maxAttempts
                 reconnectTimer.stop()
                 backend.getAll()
+                backend.requestGlobalSettings()
             } else if (status === WebSocket.Closed || status === WebSocket.Error) {
                 if (backend.allowReconnect && backend.reconnectAttempts > 0) {
                     backend.reconnectAttempts -= 1
@@ -128,6 +157,10 @@ Item {
         onTextMessageReceived: message => {
             try {
                 const parsed = JSON.parse(message)
+                if (parsed?.init) {
+                    backend.backendVersion = parsed.init.version ?? ""
+                    backend.backendApi = parsed.init.api ?? -1
+                }
                 backend.dataReceived(parsed)
             } catch (e) {
                 console.log("Backend parse error", e)
@@ -137,7 +170,7 @@ Item {
 
     Timer {
         id: reconnectTimer
-        interval: 1000
+        interval: 1500
         repeat: false
         onTriggered: {
             if (backend.allowReconnect) {
