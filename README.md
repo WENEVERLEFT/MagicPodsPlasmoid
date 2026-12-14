@@ -6,23 +6,32 @@ A KDE 6 widget that allows you to control AirPods, Beats, and Galaxy Buds headph
 
 ## 🎨 Features
 
-🔋 Battery level  
-⚙️ Noise control  
-🔌 Bluetooth control  
+🔋 Battery level (panel badge + detailed popup)  
+⚙️ Noise control & Off listening mode  
+🔌 Bluetooth adapter & codec control  
 🎙️ Connect and disconnect headphones  
-🎉 New features coming soon  
+🗂️ Tabbed interface (Overview, Audio, Controls, Devices)  
+🛠️ MagicPodsCore service settings (backend info & log level)  
 
 ### 🔥 Exclusive to AirPods and Beats
 
 Additional settings — just like on iPhone and Mac:
 
-- Audio is lowered during conversation awareness
-- Noise level adjustment in adaptive mode
-- Personalized volume
-- Noise cancellation with one AirPod
-- Press duration adjustment
-- Press and hold duration adjustment
-- Customization of single and double tap for call control
+- **HD Microphone** with Automatic Gain Control (AGC), A2DP reset on mic switch, and Keep microphone active
+- **Ear detection** (pause when off-ear, lower volume when one earbud is removed, switch output to speakers)
+- **Conversation awareness** with customizable volume reduction while talking
+- **Custom 3-band Equalizer** (Low / Mid / High on H2-chip AirPods)
+- **Adaptive mode** noise level adjustment
+- **Personalized volume** & **Tone volume**
+- **Noise cancellation with one AirPod** & **Off Listening Mode**
+- **Press and hold actions** (Left / Right) and **Noise control cycle** selection
+- **Press speed**, **Press and hold duration**, **Volume swipe** & **Volume swipe length**
+- **Digital Crown** rotation direction (AirPods Max)
+- **Call controls** (single/double press to end call & mute/unmute)
+- **Pause when asleep** (Sleep detection) & **Optimized charge limit**
+- **Firmware version** display
+
+*Requires MagicPodsCore 2.x (WebSocket API 1).*
 
 ## 🎧 Headphones supported
 
